@@ -102,14 +102,24 @@ RUN wget -q --show-progress \
 
 # Installing and building GRASS from source
 RUN git clone --branch "${GRASS_RELEASE}" --depth 1 https://github.com/OSGeo/grass.git grass \
-	&& cmake -S grass -B grass-build \
-		-DCMAKE_BUILD_TYPE=Release \
-		-DCMAKE_INSTALL_PREFIX=/usr/local \
-		-DWITH_PDAL=ON \
-		-DWITH_LIBSVM=ON \
-	&& cmake --build grass-build --parallel ${NCORES} \
-	&& cmake --install grass-build \
-	&& rm -rf grass grass-build
+    && cd grass \
+    && ./configure \
+        --prefix=/usr/local \
+        --enable-largefile \
+        --with-cxx \
+        --with-pdal \
+        --with-libsvm \
+        --with-proj-share=/usr/share/proj \
+        --with-gdal=/usr/bin/gdal-config \
+        --with-geos \
+        --with-sqlite \
+        --with-cairo --with-freetype --with-freetype-includes=/usr/include/freetype2 \
+        --with-fftw \
+        --with-zstd \
+        --without-opengl \
+    && make -j"${NCORES}" \
+    && make install \
+    && cd .. && rm -rf grass
 
 # Installing the Orbbec Femto-Bolt sensor driver
 RUN git clone --branch femto-bolt --depth 1 https://github.com/tangible-landscape/r.in.kinect.git \

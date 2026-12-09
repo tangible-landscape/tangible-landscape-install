@@ -30,6 +30,10 @@ Install scripts for Tangible Landscape.
 * Activities
 	* Configuration: ```/tmp/tangible-landscape-applications/blender5/combined_config.json```
 	* Select ```Start activity```
+* Georeferencing
+	* This is required for compatibility with Blender
+	* The first recommended option is to use a georeferenced input raster from your actual physical region. Put this in the `Reference DEM` field. You can make an example region `tangible_landscape_region` with the commands: ```g.region n=129135 s=128510 e=705160 w=704460 res=6``` and ```r.mapcalc "tangible_landscape_region = 100"```.
+	* The second option is to use a GRASS region that you've defined. Put this region name in the `Reference Region` field.
 7. In another container shell (see step 2), run Blender with ```blender```.
 8. With Blender open, most configurations should already be set. To enable updates from `g.gui.tangible`,
 * Select the `Tangible Landscape` add-on box from the right menu.

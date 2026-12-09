@@ -122,19 +122,19 @@ RUN git clone --depth 1 https://github.com/OpenKinect/libfreenect2.git \
    && rm -rf libfreenect2 libfreenect2-build
 
 # Installing the Xbox Kinect v2 sensor driver and Grass Tangible Landscape
-RUN git clone --branch xbox-one --depth 1 https://github.com/EverettTucker471/r.in.kinect \
+RUN git clone --branch xbox-one --depth 1 https://github.com/tangible-landscape/r.in.kinect \
 	&& grass --tmp-project XY --exec \
 		g.extension -s extension=r.in.kinect url=/tmp/tangible-landscape-install/r.in.kinect \
-	&& git clone --branch master --depth 1 https://github.com/EverettTucker471/grass-tangible-landscape.git \
+	&& git clone --branch master --depth 1 https://github.com/tangible-landscape/grass-tangible-landscape.git \
 	&& grass --tmp-project XY --exec \
 		g.extension -s extension=g.gui.tangible url=/tmp/tangible-landscape-install/grass-tangible-landscape \
 	&& rm -rf r.in.kinect grass-tangible-landscape
 
 # Installing Tangible Landscape Activities
-RUN git clone --branch master --depth 1 https://github.com/EverettTucker471/tangible-landscape-applications.git
+RUN git clone --branch master --depth 1 https://github.com/tangible-landscape/tangible-landscape-applications.git
 
 # Installing the Tangible Landscape Plugin in Blender
-RUN git clone --branch main --depth 1 https://github.com/EverettTucker471/blender-tangible-landscape.git
+RUN git clone --branch main --depth 1 https://github.com/tangible-landscape/blender-tangible-landscape.git
 
 # Setting up workspace and GRASS activities
 WORKDIR /workspace

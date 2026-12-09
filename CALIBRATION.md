@@ -1,4 +1,14 @@
-## Patch Classification Calibration
+## 1. Scanning Calibration
+This process aligns the observed extent of `g.gui.tangible` with the physical bounding box of your scanned environment. Assumes you have GRASS and `g.gui.tangible` open and operational.
+
+1. Select `Calibration 1` or manually calibrate the vertical extent of your region. The minimum clip should be the distance from your sensor to the highest point on the environment, and the max clip should be the lowest point.
+
+2. Select `Calibration 2` or manually calibrate the horizontal extent of your region. This clips out areas that are not in your region, like the table or adjacent objects.
+
+3. Select `Close` in `g.gui.tangible` to save your preferences. Then `g.gui.tangible` can be reopened immediately.
+
+## 2. Patch Classification Calibration
+This process generates a calibrated training signature for different patch colors on your Tangible Landscape setup. Assumes you have GRASS and `g.gui.tangible` open and operational.
 
 1. Create a physical environment like this with large, standard areas for each patch you want to classify
 
@@ -7,9 +17,6 @@
 2. Then using GRASS's raster digitizer, create a `classification` raster with patch class 1 as the background, and distinct classes for the other patches (2, 3, etc.)
 
 ![](images/classification_labels.png)
-
-3. Install Superpixels, this is needed for the SVM color classification pipeline (I could think about trying to automate this installation in the future but it's good to mention)
-Run the following command from your GRASS console: ```g.extension extension=i.superpixels.slic```
 
 3. Run this command with your labeled classes `classification` and your input color group `color_scan` to generate the signature file `svm_rgb_sig`
 ```i.svm.train --overwrite group=color_scan@PERMANENT subgroup=color_scan trainingmap=classification@PERMANENT signaturefile=svm_rgb_sig```

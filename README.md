@@ -13,7 +13,7 @@ Install scripts for Tangible Landscape.
 
 1. Build and run the image by calling
 ```cd tangible-landscape-install```
-```chmod +x ./run_tangible_landscape.sh && ./run_tangible_landscape.sh```
+```chmod +x ./run_tangible_landscape.sh && ./run_tangible_landscape.sh [femto|k4a|xbox-one]```
 2. Access a container instance by running ```sudo docker container list``` to get the container id, then pass that to ```sudo docker exec -it <container_id> bash``` to enter the container in a new shell. You may want to create multiple shells for Blender and GRASS instances.
 3. In the container, open GRASS by calling ```grass``` and create a new GRASS project which uses EPSG:3358. Then, close and reopen GRASS from that project directory - ```grass /root/grassdata/<project_name>/PERMANENT```.
 4. Calibrate Tangible Landscape: Follow the procedures in `CALIBRATION.md``` to calibrate the patch detection and POI location algorithms for your setup

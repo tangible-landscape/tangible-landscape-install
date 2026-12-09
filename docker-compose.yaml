@@ -1,11 +1,11 @@
 x-tangible-base: &tangible-base
   deploy:
     resources:
-      reservations:
-        devices:
-          - driver: nvidia
-            count: all
-            capabilities: [gpu, video, graphics, utility]
+      # reservations:
+      #   devices:
+      #     - driver: nvidia
+      #       count: all
+      #       capabilities: [gpu, video, graphics, utility]
       limits:
         memory: 16G
   environment:

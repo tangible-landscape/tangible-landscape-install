@@ -94,26 +94,18 @@ RUN wget -q --show-progress \
 	&& ldconfig \
 	&& rm -rf "pcl-pcl-${PCL_RELEASE}" pcl-build "pcl-${PCL_RELEASE}.tar.gz"
 
-# Installing and building GRASS from source
+# Installing and building GRASS from source, and installing i.superpixels.slic
 RUN git clone --branch "${GRASS_RELEASE}" --depth 1 https://github.com/OSGeo/grass.git grass \
-    && cd grass \
-    && ./configure \
-        --prefix=/usr/local \
-        --enable-largefile \
-        --with-cxx \
-        --with-pdal \
-        --with-libsvm \
-        --with-proj-share=/usr/share/proj \
-        --with-gdal=/usr/bin/gdal-config \
-        --with-geos \
-        --with-sqlite \
-        --with-cairo --with-freetype --with-freetype-includes=/usr/include/freetype2 \
-        --with-fftw \
-        --with-zstd \
-        --without-opengl \
-    && make -j"${NCORES}" \
-    && make install \
-    && cd .. && rm -rf grass
+	&& cmake -S grass -B grass-build \
+		-DCMAKE_BUILD_TYPE=Release \
+		-DCMAKE_INSTALL_PREFIX=/usr/local \
+		-DWITH_PDAL=ON \
+		-DWITH_LIBSVM=ON \
+	&& cmake --build grass-build --parallel ${NCORES} \
+	&& cmake --install grass-build \
+	&& rm -rf grass grass-build \
+	&& grass --tmp-project XY --exec \
+        g.extension -s extension=i.superpixels.slic
 
 # Installing the Xbox Kinect SDK
 RUN git clone --depth 1 https://github.com/OpenKinect/libfreenect2.git \
@@ -139,7 +131,7 @@ RUN git clone --branch xbox-one --depth 1 https://github.com/EverettTucker471/r.
 	&& rm -rf r.in.kinect grass-tangible-landscape
 
 # Installing Tangible Landscape Activities
-RUN git clone --branch master --depth 1 https://github.com/tangible-landscape/tangible-landscape-applications.git
+RUN git clone --branch master --depth 1 https://github.com/EverettTucker471/tangible-landscape-applications.git
 
 # Installing the Tangible Landscape Plugin in Blender
 RUN git clone --branch main --depth 1 https://github.com/EverettTucker471/blender-tangible-landscape.git

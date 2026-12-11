@@ -23,10 +23,6 @@ general use of Tangible Landscape, see the
 |---|---|---|
 | femto    | Dockerfile.femto    | Orbbec Femto Bolt   |
 | xbox-one | Dockerfile.xbox-one | Kinect for Xbox One |
-| k4a      | Dockerfile.k4a      | Azure Kinect DK     |
-
-The `k4a` image is older (Ubuntu 20.04, GRASS 8.2) and contains only GRASS and
-`r.in.kinect`. The Blender and activity paths below do not apply to it.
 
 ### Build and run
 
@@ -34,7 +30,7 @@ Requires Docker with the Compose plugin and an X11 display on the host
 (XWayland works).
 
 ```
-./run_tangible_landscape.sh <femto|k4a|xbox-one>
+./run_tangible_landscape.sh <femto|xbox-one>
 ```
 
 The script allows local containers to use the host display (`xhost +local:docker`),
@@ -45,7 +41,7 @@ to give it access to the sensor.
 GRASS and Blender each need their own shell. From this directory, open one with:
 
 ```
-sudo docker compose exec <femto|k4a|xbox-one> bash
+sudo docker compose exec <femto|xbox-one> bash
 ```
 
 Then run `grass` in one shell and `blender` in another.

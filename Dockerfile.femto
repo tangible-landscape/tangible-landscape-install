@@ -126,7 +126,7 @@ RUN git clone --branch femto-bolt --depth 1 https://github.com/tangible-landscap
 RUN git clone --branch master --depth 1 https://github.com/tangible-landscape/tangible-landscape-applications.git
 
 # Installing the Tangible Landscape Plugin in Blender
-RUN git clone --branch main --depth 1 https://github.com/EverettTucker471/blender-tangible-landscape.git
+RUN git clone --branch main --depth 1 https://github.com/tangible-landscape/blender-tangible-landscape.git
 
 # Setting up workspace and GRASS activities
 WORKDIR /workspace

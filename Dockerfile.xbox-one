@@ -29,7 +29,6 @@ RUN apt-get update \
         curl \
         cmake \
         build-essential \
-		dbus \
 		pkg-config \
 		git \
 		wget \
@@ -56,8 +55,6 @@ RUN apt-get update \
 		libcanberra-gtk3-module \
 		libcanberra-gtk-module \
 		fonts-dejavu \
-		avahi-daemon \
-		avahi-utils \
 		libboost-all-dev libeigen3-dev libflann-dev libopencv-dev \
 		python3-dateutil libgsl-dev python3-numpy python3-pil python3-matplotlib \
 		python3-watchdog python3-wxgtk4.0 python3-wxgtk-webview4.0 python3-pip \
@@ -130,25 +127,16 @@ RUN git clone --branch xbox-one --depth 1 https://github.com/tangible-landscape/
 		g.extension -s extension=g.gui.tangible url=/tmp/tangible-landscape-install/grass-tangible-landscape \
 	&& rm -rf r.in.kinect grass-tangible-landscape
 
-# Installing Tangible Landscape Activities
-RUN git clone --branch master --depth 1 https://github.com/tangible-landscape/tangible-landscape-applications.git
-
 # Installing the Tangible Landscape Plugin in Blender
 RUN git clone --branch main --depth 1 https://github.com/tangible-landscape/blender-tangible-landscape.git
 
-# Setting up workspace and GRASS activities
+# Activities are not part of the image, they are mounted from the host
+# at /workspace/activities (see docker-compose.yaml).
 WORKDIR /workspace
-RUN mkdir -p /workspace/activities/
-RUN cp -r /tmp/tangible-landscape-install/tangible-landscape-applications/blender5/* /workspace/activities
 
 # Installing Tangible Landscape Plugin in Blender
 RUN chmod +x /tmp/tangible-landscape-install/blender-tangible-landscape/reload/install_addon_docker.sh
 RUN /tmp/tangible-landscape-install/blender-tangible-landscape/reload/install_addon_docker.sh
-
-# Entrypoint
-COPY entrypoint.sh ./
-RUN chmod +x ./entrypoint.sh
-ENTRYPOINT ["./entrypoint.sh"]
 
 CMD ["/bin/bash"]
 

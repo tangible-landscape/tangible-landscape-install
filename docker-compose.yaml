@@ -13,7 +13,6 @@ x-tangible-base: &tangible-base
     PCL_RELEASE: "${PCL_RELEASE:-1.15.1}"
     NCORES: "${NCORES:-4}"
     DISPLAY: "${DISPLAY:-}"
-    XR_RUNTIME_JSON: "etc/openxr/1/active_runtime.json"
   devices:
     - "/dev/bus/usb:/dev/bus/usb"
   device_cgroup_rules:
@@ -22,7 +21,14 @@ x-tangible-base: &tangible-base
   volumes:
     - "/tmp/.X11-unix:/tmp/.X11-unix:rw"
     - "/dev:/dev"
-    - "/run/user/1000/pipewire-0:/run/user/1000/pipewire-0"
+    - "grassdata:/root/grassdata"
+    - "grassconfig:/root/.grass8"
+    # Activities stay on the host. The directory must exist.
+    - type: bind
+      source: "${TL_ACTIVITIES_DIR:-./activities}"
+      target: /workspace/activities
+      bind:
+        create_host_path: false
   ipc: host
   working_dir: /workspace
   stdin_open: true
@@ -54,3 +60,9 @@ services:
         GRASS_RELEASE: "${GRASS_RELEASE:-8.5.0}"
         PCL_RELEASE: "${PCL_RELEASE:-1.15.1}"
         NCORES: "${NCORES:-4}"
+
+volumes:
+  # GRASS projects
+  grassdata:
+  # GRASS settings, including g.gui.tangible settings
+  grassconfig:

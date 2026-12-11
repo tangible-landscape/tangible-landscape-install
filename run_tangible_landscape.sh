@@ -1,6 +1,8 @@
 #!/bin/bash
 
-# Builds and runs the Tangible Landscape docker container for a given sensor.
+# Builds the Tangible Landscape docker image for a given sensor, starts the
+# container in the background and opens a shell in it. The container keeps
+# running after the shell exits.
 #
 # Usage: ./run_tangible_landscape.sh <femto|xbox-one> ['docker compose up' options]
 
@@ -19,10 +21,15 @@ service="$1"
 shift
 
 case "$service" in
-    femto)     up_flags=(--build) ;;
-    xbox-one)  up_flags=(-d --build --force-recreate) ;;
-    *)         echo "Unknown sensor: $service" >&2; usage ;;
+    femto|xbox-one) ;;
+    *) echo "Unknown sensor: $service" >&2; usage ;;
 esac
 
-sudo xhost +local:docker
-sudo docker compose -f "$COMPOSE_FILE" up "${up_flags[@]}" "$@" "$service"
+# Let the container use the host display.
+xhost +local:docker
+
+sudo docker compose -f "$COMPOSE_FILE" up -d --build "$@" "$service"
+sudo docker compose -f "$COMPOSE_FILE" exec "$service" bash || true
+
+echo "The $service container is still running. Stop it with:"
+echo "  sudo docker compose -f \"$COMPOSE_FILE\" stop $service"

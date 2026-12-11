@@ -13,10 +13,6 @@ x-tangible-base: &tangible-base
     PCL_RELEASE: "${PCL_RELEASE:-1.15.1}"
     NCORES: "${NCORES:-4}"
     DISPLAY: "${DISPLAY:-}"
-  devices:
-    - "/dev/bus/usb:/dev/bus/usb"
-  device_cgroup_rules:
-    - "c 189:* rmw"
   privileged: true
   volumes:
     - "/tmp/.X11-unix:/tmp/.X11-unix:rw"

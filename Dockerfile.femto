@@ -2,7 +2,7 @@ FROM ubuntu:24.04
 
 ARG DEBIAN_FRONTEND=noninteractive
 ARG TZ=UTC
-ARG BLENDER_VERSION=5.2.1  # Assumes Blender >= 5.2.0
+ARG BLENDER_VERSION=5.2.1
 ARG GRASS_RELEASE=8.5.0
 ARG PCL_RELEASE=1.15.1
 ARG ORBBEC_SDK_VERSION=2.8.6
@@ -17,7 +17,9 @@ ENV DEBIAN_FRONTEND=${DEBIAN_FRONTEND} \
 
 SHELL ["/bin/bash", "-o", "pipefail", "-c"]
 
-# Keep source trees out of the final image and make the build reproducible.
+# Build directory. Sources of GRASS, PCL and the sensor driver are removed after
+# they are built. The blender-tangible-landscape checkout stays, it is used at
+# runtime as the Blender coupling directory.
 WORKDIR /tmp/tangible-landscape-install
 
 RUN apt-get update \
@@ -26,9 +28,9 @@ RUN apt-get update \
 	&& apt-get update \
 	&& apt-get install -y --no-install-recommends \
 		zip \
-        curl \
-        cmake \
-        build-essential \
+		curl \
+		cmake \
+		build-essential \
 		pkg-config \
 		git \
 		wget \
@@ -70,9 +72,9 @@ RUN apt-get update \
 
 # Installing Blender
 RUN curl -sL https://download.blender.org/release/Blender${BLENDER_VERSION%.*}/blender-${BLENDER_VERSION}-linux-x64.tar.xz -o blender.tar.xz \
-    && tar -xf blender.tar.xz -C /opt \
-    && rm blender.tar.xz \
-    && ln -s /opt/blender-${BLENDER_VERSION}-linux-x64/blender /usr/local/bin/blender
+	&& tar -xf blender.tar.xz -C /opt \
+	&& rm blender.tar.xz \
+	&& ln -s /opt/blender-${BLENDER_VERSION}-linux-x64/blender /usr/local/bin/blender
 
 # Backup wxPython installation
 RUN python3 -m pip install --break-system-packages --no-cache-dir -U \
@@ -108,7 +110,7 @@ RUN git clone --branch "${GRASS_RELEASE}" --depth 1 https://github.com/OSGeo/gra
 	&& cmake --install grass-build \
 	&& rm -rf grass grass-build \
 	&& grass --tmp-project XY --exec \
-        g.extension -s extension=i.superpixels.slic
+		g.extension -s extension=i.superpixels.slic
 
 # Installing the Orbbec Femto-Bolt sensor driver
 RUN git clone --branch femto-bolt --depth 1 https://github.com/tangible-landscape/r.in.kinect.git \

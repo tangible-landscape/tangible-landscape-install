@@ -13,8 +13,11 @@ Install scripts for Tangible Landscape.
 
 The Docker setup builds an Ubuntu 24.04 image with GRASS, PCL, the sensor driver
 (`r.in.kinect`), `g.gui.tangible`, and Blender with the Tangible Landscape and
-BlenderGIS add-ons installed and enabled. Activities are not part of the image,
-they are mounted from a directory on the host.
+BlenderGIS add-ons installed and enabled.
+
+The image contains software only. GRASS projects and activities stay on the host,
+and the container runs as your user, so the same projects and activities can be
+used from the container and from a direct installation.
 
 This section only covers what is specific to the containers. For calibration and
 general use of Tangible Landscape, see the
@@ -28,7 +31,7 @@ general use of Tangible Landscape, see the
 ### Build and run
 
 Requires Docker with the Compose plugin and an X11 display on the host
-(XWayland works).
+(XWayland works). Run the script as your regular user:
 
 ```
 ./run_tangible_landscape.sh <femto|xbox-one>
@@ -55,38 +58,89 @@ opens a shell in the same container. To stop it:
 sudo docker compose stop <femto|xbox-one>
 ```
 
-To build with different versions or more cores, set any of `BLENDER_VERSION`,
-`GRASS_RELEASE`, `PCL_RELEASE`, `ORBBEC_SDK_VERSION` and `NCORES` in a `.env` file
-in this directory, for example `NCORES=8`. Variables set in the shell do not reach
-Docker Compose, because the script runs it with `sudo`.
+### Settings in `.env`
 
-### Activities
+Docker Compose reads its settings from the `.env` file in this directory. Variables
+set in the shell do not reach it, because the script runs it with `sudo`. On the
+first run the script adds the following to `.env`, unless they are already there:
 
-Activity files (configuration JSON and Python analyses) stay on the host, so they
-can be edited there and are not affected by rebuilding the image. By default the
-`activities` directory next to `docker-compose.yaml` is mounted in the container
-as `/workspace/activities`. Its content is ignored by git. Activities to start
+| variable | default | meaning |
+|---|---|---|
+| `TL_UID`, `TL_GID` | your user and group ID | user the container runs as |
+| `TL_GRASSDATA_DIR` | `~/grassdata` | directory with GRASS projects |
+
+Other variables can be added by hand:
+
+| variable | default | meaning |
+|---|---|---|
+| `TL_ACTIVITIES_DIR` | `./activities` | directory with activities |
+| `TL_DOCKER_RUNTIME` | Docker's default | set to `nvidia` on a host with an NVIDIA graphics card, see below |
+| `NCORES` | 4 | number of cores used for compiling |
+| `BLENDER_VERSION`, `GRASS_RELEASE`, `PCL_RELEASE`, `ORBBEC_SDK_VERSION` | see `docker-compose.yaml` | versions to build |
+
+The directories must exist. Changing `TL_UID` or `TL_GID` rebuilds the last steps
+of the image.
+
+### GRASS projects and activities
+
+The directory with GRASS projects is mounted in the container as
+`/home/tangible/grassdata`, where GRASS looks for projects by default. Do not open
+the same mapset in the container and directly on the host at the same time.
+
+Activity files (configuration JSON and Python analyses) are mounted in the
+container as `/workspace/activities`. By default this is the `activities` directory
+next to `docker-compose.yaml`, whose content is ignored by git. Activities to start
 from are in
 [tangible-landscape-applications](https://github.com/tangible-landscape/tangible-landscape-applications).
 
-To use a different directory, set `TL_ACTIVITIES_DIR` in the `.env` file, for example
-`TL_ACTIVITIES_DIR=/home/user/tangible-landscape-applications/blender5`. The directory
-must exist. Files written there from the container are owned by root.
+### Access to the sensor
+
+Because the container does not run as root, the sensor's device files on the host
+must be accessible to your user, as for a direct installation. If the sensor already
+works on the host without `sudo`, nothing needs to be done. Otherwise install the
+udev rules for the sensor on the host and plug the sensor in again:
+
+- Orbbec Femto Bolt: [99-obsensor-libusb.rules](https://github.com/orbbec/OrbbecSDK_v2/blob/main/scripts/env_setup/99-obsensor-libusb.rules)
+- Kinect for Xbox One: [90-kinect2.rules](https://github.com/OpenKinect/libfreenect2/blob/master/platform/linux/udev/90-kinect2.rules)
+
+```
+sudo cp <rules file> /etc/udev/rules.d/
+sudo udevadm control --reload-rules
+```
+
+### Graphics card
+
+Processing of the Femto Bolt depth data and Blender need OpenGL on the graphics
+card. On a host with an NVIDIA card and NVIDIA's driver, the container cannot use
+the card by default, and scanning fails with
+`Depth engine create and initialize failed`. To give the container access to the card:
+
+1. Install [NVIDIA Container Toolkit](https://docs.nvidia.com/datacenter/cloud-native/container-toolkit/latest/install-guide.html)
+   on the host.
+2. Register its runtime with Docker:
+
+   ```
+   sudo nvidia-ctk runtime configure --runtime=docker
+   sudo systemctl restart docker
+   ```
+
+3. Add `TL_DOCKER_RUNTIME=nvidia` to `.env` and run the script again.
 
 ### Paths inside the container
 
 | what | path |
 |---|---|
-| GRASS projects (volume `grassdata`) | `/root/grassdata` |
-| GRASS settings, including `g.gui.tangible` settings (volume `grassconfig`) | `/root/.grass8` |
-| Activities (host directory, see above) | `/workspace/activities` |
+| GRASS projects (host directory) | `/home/tangible/grassdata` |
+| Activities (host directory) | `/workspace/activities` |
+| GRASS settings, including `g.gui.tangible` settings (volume `grassconfig`) | `/home/tangible/.grass8` |
 | Blender coupling directory and export folder for `g.gui.tangible` | `/tmp/tangible-landscape-install/blender-tangible-landscape/Watch` |
 | Blender add-on source | `/tmp/tangible-landscape-install/blender-tangible-landscape` |
 
-GRASS projects and settings are stored in Docker volumes shared by both services,
-so they survive rebuilding the image and recreating the container. Anything written
-elsewhere in the container, except the activities directory, is lost when the
-container is recreated. To delete the volumes together with the container:
+GRASS settings in the container are separate from the settings on the host. They
+are stored in a Docker volume shared by both services, so they survive rebuilding
+the image and recreating the container. Anything else written outside the host
+directories, such as Blender preferences, is lost when the container is recreated.
+To delete the volume together with the container:
 
 ```
 sudo docker compose down -v

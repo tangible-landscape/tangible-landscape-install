@@ -1,25 +1,31 @@
 x-tangible-base: &tangible-base
   deploy:
     resources:
-      # reservations:
-      #   devices:
-      #     - driver: nvidia
-      #       count: all
-      #       capabilities: [gpu, video, graphics, utility]
       limits:
         memory: 16G
+  # Empty means Docker's default runtime. TL_DOCKER_RUNTIME=nvidia in .env gives
+  # the container access to an NVIDIA graphics card (needs NVIDIA Container
+  # Toolkit on the host). The NVIDIA_* variables only have an effect with it.
+  runtime: "${TL_DOCKER_RUNTIME:-}"
   environment:
     GRASS_RELEASE: "${GRASS_RELEASE:-8.5.0}"
     PCL_RELEASE: "${PCL_RELEASE:-1.15.1}"
     NCORES: "${NCORES:-4}"
     DISPLAY: "${DISPLAY:-}"
+    NVIDIA_VISIBLE_DEVICES: all
+    NVIDIA_DRIVER_CAPABILITIES: all
   privileged: true
   volumes:
     - "/tmp/.X11-unix:/tmp/.X11-unix:rw"
     - "/dev:/dev"
-    - "grassdata:/root/grassdata"
-    - "grassconfig:/root/.grass8"
-    # Activities stay on the host. The directory must exist.
+    # GRASS settings used in the container, including g.gui.tangible settings
+    - "grassconfig:/home/tangible/.grass8"
+    # GRASS projects and activities stay on the host. The directories must exist.
+    - type: bind
+      source: "${TL_GRASSDATA_DIR:?not set, run_tangible_landscape.sh sets it in .env}"
+      target: /home/tangible/grassdata
+      bind:
+        create_host_path: false
     - type: bind
       source: "${TL_ACTIVITIES_DIR:-./activities}"
       target: /workspace/activities
@@ -44,6 +50,8 @@ services:
         PCL_RELEASE: "${PCL_RELEASE:-1.15.1}"
         ORBBEC_SDK_VERSION: "${ORBBEC_SDK_VERSION:-2.8.6}"
         NCORES: "${NCORES:-4}"
+        TL_UID: "${TL_UID:-1000}"
+        TL_GID: "${TL_GID:-1000}"
 
   xbox-one:
     <<: *tangible-base
@@ -56,9 +64,8 @@ services:
         GRASS_RELEASE: "${GRASS_RELEASE:-8.5.0}"
         PCL_RELEASE: "${PCL_RELEASE:-1.15.1}"
         NCORES: "${NCORES:-4}"
+        TL_UID: "${TL_UID:-1000}"
+        TL_GID: "${TL_GID:-1000}"
 
 volumes:
-  # GRASS projects
-  grassdata:
-  # GRASS settings, including g.gui.tangible settings
   grassconfig:

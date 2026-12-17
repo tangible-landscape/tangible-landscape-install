@@ -124,12 +124,34 @@ RUN git clone --branch femto-bolt --depth 1 https://github.com/tangible-landscap
 # Installing the Tangible Landscape Plugin in Blender
 RUN git clone --branch main --depth 1 https://github.com/tangible-landscape/blender-tangible-landscape.git
 
-# Activities are not part of the image, they are mounted from the host
-# at /workspace/activities (see docker-compose.yaml).
+# The container runs as a user with the UID and GID of the host user, so that
+# files in the directories mounted from the host (GRASS projects, activities)
+# have the same owner whether they are used from the container or directly.
+# The base image has a user "ubuntu" with UID 1000, which is removed to free it.
+ARG TL_UID=1000
+ARG TL_GID=1000
+RUN (userdel -r ubuntu 2> /dev/null || true) \
+	&& (getent group "${TL_GID}" > /dev/null || groupadd -g "${TL_GID}" tangible) \
+	&& useradd -l -m -d /home/tangible -s /bin/bash \
+		-u "${TL_UID}" -g "${TL_GID}" -G video,plugdev tangible \
+	&& mkdir -p /workspace/activities /home/tangible/grassdata /home/tangible/.grass8 \
+	&& chown -R "${TL_UID}:${TL_GID}" /workspace /home/tangible /tmp/tangible-landscape-install
+
+USER tangible
+ENV HOME=/home/tangible \
+	USER=tangible
+
+# GRASS projects and activities are not part of the image, they are mounted
+# from the host (see docker-compose.yaml).
 WORKDIR /workspace
 
 # Installing Tangible Landscape Plugin in Blender
 RUN chmod +x /tmp/tangible-landscape-install/blender-tangible-landscape/reload/install_addon_docker.sh
 RUN /tmp/tangible-landscape-install/blender-tangible-landscape/reload/install_addon_docker.sh
+
+# Blender exits successfully even when the installation of an add-on fails,
+# so check that both add-ons are enabled.
+RUN blender --background --python-exit-code 1 --python-expr \
+	"import bpy; addons = bpy.context.preferences.addons; missing = [name for name in ('blender_tangible_landscape', 'BlenderGIS') if name not in addons]; assert not missing, f'Blender add-ons not enabled: {missing}'"
 
 CMD ["/bin/bash"]
